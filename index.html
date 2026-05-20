@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>Sintonizza le tue Emozioni</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --glitch-color: #ffffff;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            -webkit-tap-highlight-color: transparent; 
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        html, body { 
+            width: 100%; 
+            height: 100%; 
+            overflow: hidden; 
+            background-color: #000;
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: hidden;
+            position: fixed; 
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* --- FLASH NEGATIVO ISTANTANEO (BIANCO E NERO) --- */
+        .impact-glitch-active {
+            animation: clickFlashNegative 0.15s steps(1, end) !important;
+            -webkit-animation: clickFlashNegative 0.15s steps(1, end) !important;
+        }
+
+        @keyframes clickFlashNegative {
+            0% { background-color: #fff; filter: invert(1); -webkit-filter: invert(1); }
+            100% { background-color: #000; filter: invert(0); -webkit-filter: invert(0); }
+        }
+
+        /* --- FLASH COLORATO (SOLO DURANTE LA TRANSIZIONE DELL'EMOZIONE) --- */
+        .impact-glitch-colored {
+            animation: clickFlashColored 0.15s steps(1, end) !important;
+            -webkit-animation: clickFlashColored 0.15s steps(1, end) !important;
+        }
+
+        @keyframes clickFlashColored {
+            0% { background-color: var(--glitch-color); }
+            100% { background-color: #000; }
+        }
+
+        /* --- SFONDO IN MOVIMENTO PERPETUO --- */
+        #bg-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.9;
+            pointer-events: none;
+            background: linear-gradient(90deg, #000000, #0a0a0a, #141414, #0a0a0a, #000000);
+            background-size: 200% 100%;
+            animation: backgroundWalk 6s linear infinite;
+            -webkit-animation: backgroundWalk 6s linear infinite;
+        }
+
+        @keyframes backgroundWalk {
+            0% { background-position: 0% 0%; }
+            100% { background-position: -200% 0%; }
+        }
+
+        #bg-words-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        /* --- PAROLE GIGANTI EMOZIONI (BIANCO E NERO) --- */
+        .bg-giant-word {
+            position: absolute;
+            font-size: clamp(3rem, 10vw, 12rem);
+            font-weight: 900;
+            color: #fff;
+            opacity: 0.02; 
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: -3px;
+            animation: driftSlowly 30s linear infinite;
+            -webkit-animation: driftSlowly 30s linear infinite;
+        }
+
+        /* --- PAROLE MINUSCOLE (QUASI INVISIBILI) --- */
+        .bg-small-word {
+            position: absolute;
+            font-size: clamp(0.4rem, 1vw, 0.8rem); 
+            font-weight: 800;
+            color: #fff;
+            opacity: 0.015; 
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 15px; 
+            animation: driftSlowly 40s linear infinite;
+            -webkit-animation: driftSlowly 40s linear infinite;
+        }
+
+        @keyframes driftSlowly {
+            0% { transform: translate(-50vw, 100vh) rotate(-5deg); }
+            100% { transform: translate(100vw, -100vh) rotate(5deg); }
+        }
+
+        #particle-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .ui-container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 950px;
+            padding: 20px;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .step {
+            display: none;
+            opacity: 0;
+            width: 100%;
+            transition: opacity 0.15s ease-out;
+        }
+        .step.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* --- TITOLI GLOBALI (SUPER VISIBILI AL 100%) --- */
+        .shimmer-text {
+            font-weight: 900; 
+            font-size: clamp(2.2rem, 8vw, 4.5rem);
+            letter-spacing: -1px;
+            text-transform: uppercase;
+            display: inline-block;
+            line-height: 1.1;
+            
+            color: #ffffff !important; 
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 1), 0 0 10px rgba(255, 255, 255, 0.3);
+                
+            animation: elegantPulse 1.5s infinite ease-in-out alternate;
+            -webkit-animation: elegantPulse 1.5s infinite ease-in-out alternate;
+        }
+
+        .shimmer-text.long-title {
+            font-size: clamp(1.6rem, 7vw, 3.2rem);
+            letter-spacing: 0px;
+        }
+
+        @keyframes elegantPulse {
+            0% { filter: brightness(0.95); opacity: 0.95; transform: scale(1); }
+            100% { filter: brightness(1.2); opacity: 1; transform: scale(1.01); }
+        }
+
+        #step1 .shimmer-text {
+            animation: elegantPulse 1.5s infinite ease-in-out alternate, glitchBWMini 3s infinite linear !important;
+            -webkit-animation: elegantPulse 1.5s infinite ease-in-out alternate, glitchBWMini 3s infinite linear !important;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes glitchBWMini {
+            0%, 92%, 96%, 100% { transform: translate(0, 0) skew(0deg); filter: invert(0); }
+            93% { transform: translate(-3px, 2px) skew(-2deg); filter: invert(1); }
+            94% { transform: translate(3px, -2px) skew(2deg); filter: invert(0) brightness(1.5); }
+            95% { transform: translate(-2px, 1px) skew(-1deg); filter: invert(1); }
+        }
+
+        /* --- ISTRUZIONE LAMPEGGIANTE (STEP 1) --- */
+        .instruction-text {
+            font-size: clamp(0.85rem, 3.5vw, 1.2rem);
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 30px;
+            animation: pulseFade 2s infinite ease-in-out;
+            -webkit-animation: pulseFade 2s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes pulseFade {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        #step1.shatter-intro-active .shimmer-text, 
+        #step1.shatter-intro-active .instruction-text {
+            letter-spacing: 25px !important;
+            filter: blur(15px) brightness(3) grayscale(100%) !important;
+            -webkit-filter: blur(15px) brightness(3) grayscale(100%) !important;
+            opacity: 0 !important;
+            transition: all 0.4s ease;
+        }
+
+        .glitch-intro {
+            cursor: pointer;
+        }
+
+        .disintegrate-anim {
+            animation: instantCut 0.2s forwards ease-in-out;
+            -webkit-animation: instantCut 0.2s forwards ease-in-out;
+        }
+        @keyframes instantCut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .floating-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-content: center;
+            gap: 12px 14px; 
+            width: 100%;
+            height: 60vh;
+            margin: 15px 0;
+            overflow-x: hidden;
+            overflow-y: auto; 
+            padding: 10px 4px;
+            -webkit-overflow-scrolling: touch; 
+        }
+
+        .floating-grid::-webkit-scrollbar { width: 0px; display: none; }
+
+        /* --- EMOZIONI IN RIGOROSO BIANCO E NERO --- */
+        .emotion-box-item {
+            font-size: clamp(1rem, 4vw, 1.4rem); 
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            user-select: none;
+            
+            /* SOLO BIANCO, NERO E GRIGIO */
+            color: rgba(255, 255, 255, 0.7); 
+            border: 2px solid rgba(255, 255, 255, 0.3); 
+            padding: 12px 20px;
+            border-radius: 8px;
+            background-color: rgba(10, 10, 10, 0.7); 
+            
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.1); 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.8), inset 0 0 8px rgba(255,255,255,0.05);
+            
+            animation: float-anchored 3s infinite ease-in-out alternate;
+            -webkit-animation: float-anchored 3s infinite ease-in-out alternate;
+            transition: all 0.15s ease-out;
+        }
+
+        .emotion-box-item:hover, .emotion-box-item:active {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-color: #ffffff;
+            color: #000000; 
+            text-shadow: none;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
+            transform: scale(1.05) !important;
+        }
+
+        .emotion-box-item.error-red {
+            color: #fff !important;
+            border-color: #ff0000 !important;
+            background-color: #ff0000 !important;
+            box-shadow: 0 0 30px #ff0000 !important;
+            animation: shakeError 0.4s ease-in-out !important;
+            -webkit-animation: shakeError 0.4s ease-in-out !important;
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        @keyframes float-anchored {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(2px, -3px); }
+        }
+
+        .emotion-box-item.popped {
+            animation: instantVanish 0.05s forwards !important;
+            -webkit-animation: instantVanish 0.05s forwards !important;
+            pointer-events: none;
+        }
+
+        @keyframes instantVanish {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .limit-warning {
+            color: #ff3333;
+            font-size: clamp(0.85rem, 3.5vw, 1.1rem);
+            font-weight: 900;
+            letter-spacing: 0px;
+            margin: 5px auto 10px auto;
+            text-transform: uppercase;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            height: 20px;
+            text-shadow: 0 0 10px rgba(255,0,0,0.5);
+        }
+        .limit-warning.show { opacity: 1; }
+
+        /* --- PULSANTI E TESTI --- */
+        .btn {
+            background-color: #ffffff;
+            color: #000;
+            border: none;
+            padding: 16px 45px;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-transform: uppercase;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.8), 0 0 15px rgba(255,255,255,0.2);
+            margin-top: 5px;
+        }
+        .btn:hover, .btn:active {
+            background-color: #eee;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255,255,255,0.6);
+        }
+        .btn:disabled { background-color: #333; color: #777; cursor: not-allowed; box-shadow: none; opacity: 0.5; }
+
+        .subtitle-text {
+            font-size: clamp(1.1rem, 4vw, 1.4rem); 
+            font-weight: 800; 
+            color: #cccccc; 
+            margin: 10px auto 25px auto;
+        }
+
+        textarea {
+            width: 100%;
+            max-width: 650px;
+            height: 150px;
+            background: rgba(10, 10, 10, 0.95);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 16px;
+            color: #ffffff; 
+            padding: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            font-family: inherit;
+            resize: none;
+            margin-bottom: 20px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        textarea:focus { border-color: #ffffff; box-shadow: 0 0 15px rgba(255,255,255,0.4); }
+
+        .spotify-container { 
+            width: 100%; 
+            max-width: 650px; 
+            margin: 0 auto; 
+            border-radius: 12px; 
+            overflow: hidden; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8); 
+            position: relative;
+            -webkit-transform: translateZ(0);
+        }
+        iframe { width: 100%; height: 352px; border: none; display: block; }
+        
+        .privacy-notice {
+            font-size: clamp(0.85rem, 3vw, 1rem);
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 25px;
+            text-transform: uppercase;
+        }
+        
+        .restart { font-size: 1.1rem; color: #aaaaaa; cursor: pointer; margin-top: 25px; text-decoration: underline; font-weight: 900; }
+        .restart:hover { color: #ffffff; }
+
+        @media (max-width: 600px) {
+            .shimmer-text { font-size: clamp(2.4rem, 10vw, 3rem); letter-spacing: 0px; }
+            .shimmer-text.long-title { font-size: clamp(1.8rem, 8vw, 2.2rem); }
+            .btn { padding: 14px 35px; font-size: 1rem; }
+            .emotion-box-item { 
+                padding: 10px 16px; 
+                font-size: 1.05rem; 
+                border-width: 2px; 
+            }
+            .floating-grid { gap: 10px 12px; height: 55vh; }
+            textarea { height: 130px; font-size: 1.1rem; padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-overlay"></div>
+    <div id="bg-words-container"></div> 
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="ui-container">
+        <div id="step1" class="step active" style="width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer;">
+            <h1 id="testo-iniziale" class="shimmer-text glitch-intro">Come ti senti oggi?</h1>
+            <p class="instruction-text">Clicca ovunque per generare la tua playlist</p>
+        </div>
+
+        <div id="step2" class="step">
+            <h2 class="shimmer-text title-target" style="font-size: clamp(1.8rem, 7vw, 2.8rem); margin-bottom: 10px;">Seleziona 3 emozioni.</h2>
+            <div class="floating-grid" id="floating-container"></div>
+            <div id="limit-warning" class="limit-warning">Non puoi provare così tante emozioni contemporaneamente.</div>
+            <button id="btn-step2" class="btn title-target" disabled>Continua</button>
+        </div>
+
+        <div id="step3" class="step">
+            <h2 class="shimmer-text title-target long-title">SCRIVI COME TI SENTI</h2>
+            <p class="subtitle-text">e ascolta un po' di musica.</p>
+            <textarea id="diario-input" class="title-target" placeholder="Scrivi ciò che provi, sfogati. Nessun dato sarà salvato."></textarea>
+            <br>
+            <button id="btn-step3" class="btn title-target">Genera</button>
+        </div>
+
+        <div id="step4" class="step">
+            <h2 class="shimmer-text long-title">SCRIVI COME TI SENTI</h2>
+            <p id="messaggio-personale" class="subtitle-text">e ascolta un po' di musica.</p>
+            <p style="font-size: clamp(0.95rem, 3.5vw, 1.2rem); font-weight: 800; color: rgba(255,255,255,0.6); margin-bottom: 25px;">Esprimi sempre quello che senti.</p>
+            
+            <div class="spotify-container" id="spotify-player"></div>
+            
+            <p class="privacy-notice">nessun dato sarà salvato.</p>
+            <p class="restart" onclick="location.reload()">Ricomincia</p>
+        </div>
+    </div>
+
+    <audio id="ambient-drone" loop preload="auto">
+        <source src="drone.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="click-sfx" preload="auto">
+        <source src="click.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const bgAudio = document.getElementById('ambient-drone');
+        const clickAudio = document.getElementById('click-sfx');
+        const bgWordsContainer = document.getElementById('bg-words-container');
+
+        function spawnInitialBgWords() {
+            const introWords = ["COME", "TI", "SENTI", "OGGI?", "COME TI SENTI OGGI?"];
+            for(let i = 0; i < 40; i++) {
+                let w = introWords[Math.floor(Math.random() * introWords.length)];
+                const bgWord = document.createElement('div');
+                bgWord.classList.add('bg-small-word'); 
+                bgWord.textContent = w;
+                
+                bgWord.style.top = `${Math.random() * 100}%`;
+                bgWord.style.left = `${Math.random() * 100}%`;
+                
+                bgWord.style.animationDuration = `${30 + Math.random() * 30}s`;
+                bgWord.style.animationDelay = `-${Math.random() * 40}s`;
+                bgWordsContainer.appendChild(bgWord);
+            }
+        }
+        spawnInitialBgWords();
+
+        function triggerGlobalGlitch(color = null) {
+            document.body.classList.remove('impact-glitch-active', 'impact-glitch-colored');
+            void document.body.offsetWidth; 
+            
+            if (color) {
+                document.documentElement.style.setProperty('--glitch-color', color);
+                document.body.classList.add('impact-glitch-colored');
+            } else {
+                document.body.classList.add('impact-glitch-active');
+            }
+            
+            setTimeout(() => {
+                document.body.classList.remove('impact-glitch-active', 'impact-glitch-colored');
+            }, 150);
+        }
+
+        function playClickSound() {
+            clickAudio.currentTime = 0; 
+            clickAudio.play().catch(e => console.log("Audio ready"));
+        }
+
+        function triggerInteraction(color = null) {
+            playClickSound();
+            triggerGlobalGlitch(color);
+        }
+
+        // I colori sono conservati qui per usarli ESCLUSIVAMENTE nel glitch colorato al click
+        const HospitalData = {
+            "Gioia": { category: "Gioia", emoji: "^__^", color: "#FFD700" },
+            "Euforia": { category: "Gioia", emoji: "^__^", color: "#FACC15" },
+            "Entusiasmo": { category: "Gioia", emoji: "^__^", color: "#FDE047" },
+            "Malinconia": { category: "Malinconia", emoji: "T__T", color: "#38BDF8" },
+            "Tristezza": { category: "Malinconia", emoji: "T__T", color: "#60A5FA" },
+            "Solitudine": { category: "Malinconia", emoji: "T__T", color: "#93C5FD" },
+            "Rabbia": { category: "Rabbia", emoji: ">__<", color: "#EF4444" },
+            "Frustrazione": { category: "Rabbia", emoji: ">__<", color: "#DC2626" },
+            "Rancore": { category: "Rabbia", emoji: ">__<", color: "#B91C1C" },
+            "Ansia": { category: "Ansia", emoji: "@__@", color: "#C084FC" },
+            "Stress": { category: "Ansia", emoji: "@__@", color: "#A855F7" },
+            "Panico": { category: "Ansia", emoji: "@__@", color: "#9333EA" },
+            "Apatia": { category: "Apatia", emoji: "-__-", color: "#A8A29E" },
+            "Noia": { category: "Apatia", emoji: "-__-", color: "#D6D3D1" },
+            "Calma": { category: "Calma", emoji: "u__u", color: "#34D399" },
+            "Pace": { category: "Calma", emoji: "u__u", color: "#10B981" },
+            "Sollievo": { category: "Calma", emoji: "u__u", color: "#6EE7B7" },
+            "Carica": { category: "Carica", emoji: "\\m/", color: "#F97316" },
+            "Adrenalina": { category: "Carica", emoji: "\\m/", color: "#EA580C" },
+            "Ispirazione": { category: "Carica", emoji: "\\m/", color: "#FB923C" },
+            "Nostalgia": { category: "Nostalgia", emoji: "<__<", color: "#F472B6" },
+            "Rimpianto": { category: "Nostalgia", emoji: "<__<", color: "#FB7185" },
+            "Confusione": { category: "Confusione", emoji: "?__?", color: "#818CF8" },
+            "Disorientamento": { category: "Confusione", emoji: "?__?", color: "#A78BFA" },
+            "Speranza": { category: "Speranza", emoji: "*__*", color: "#4ADE80" }
+        };
+
+        const corePlaylists = {
+            "Gioia": "https://open.spotify.com/embed/playlist/3lrAgShopmVkJ4zzgQ9Eot?utm_source=generator",
+            "Malinconia": "https://open.spotify.com/embed/playlist/0u4ZELabUhB1GvcIv9DGQo?utm_source=generator",
+            "Rabbia": "https://open.spotify.com/embed/playlist/62WZTSmq6hrBH3QD6f5DBW?utm_source=generator",
+            "Ansia": "https://open.spotify.com/embed/playlist/1x3ecNbgq58xxJceJLy99X?utm_source=generator",
+            "Apatia": "https://open.spotify.com/embed/playlist/35fdiiElPwCVN9V6QY9gLg?utm_source=generator",
+            "Calma": "https://open.spotify.com/embed/playlist/6sn9E7snIptVNBOzMpdSMS?utm_source=generator",
+            "Carica": "https://open.spotify.com/embed/playlist/53Sb3EYC6jJs0m5jCOnMjL?utm_source=generator",
+            "Nostalgia": "https://open.spotify.com/embed/playlist/6ujh4h2J7173nglNXMAtLI?utm_source=generator",
+            "Confusione": "https://open.spotify.com/embed/playlist/2WVNzuGHAZl5iWv2HyruUY?utm_source=generator",
+            "Speranza": "https://open.spotify.com/embed/playlist/4CXfR16A7dehDMeCyOYC6e?utm_source=generator"
+        };
+
+        const emozioniList = Object.keys(HospitalData);
+        let emozioniSelezionate = [];
+        let activeEmojis = []; 
+
+        function updateEmojisOnStep() {
+            activeEmojis = emozioniSelezionate.map(emozione => HospitalData[emozione].emoji);
+        }
+
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let isMobileDevice = window.innerWidth < 600;
+
+        function resizeCanvas() { 
+            canvas.width = window.innerWidth; 
+            canvas.height = window.innerHeight; 
+            isMobileDevice = window.innerWidth < 600;
+        }
+        window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+        class Particle {
+            constructor(word = null, isExplosion = false) {
+                this.isExplosion = isExplosion;
+                this.word = word;
+                this.assignedEmoji = null;
+                
+                if (this.isExplosion) {
+                    this.x = Math.random() * canvas.width;
+                    this.y = canvas.height + Math.random() * 20;
+                    this.size = Math.random() * 1.5 + 0.5; 
+                    this.speedX = (Math.random() - 0.5) * 4;
+                    this.speedY = -Math.random() * 6 - 4;
+                } else {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 1 + 0.5; 
+                    this.speedX = (Math.random() - 0.5) * 1.2;
+                    this.speedY = -Math.random() * 2 - 0.5; 
+                }
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                
+                if (this.y < -50) { 
+                    if (this.isExplosion) {
+                        this.y = canvas.height + 10;
+                        this.x = Math.random() * canvas.width;
+                        this.speedY = -Math.random() * 6 - 4;
+                    } else {
+                        this.y = canvas.height + 50; 
+                        this.x = Math.random() * canvas.width; 
+                        this.assignedEmoji = activeEmojis.length > 0 ? activeEmojis[Math.floor(Math.random() * activeEmojis.length)] : null;
+                    }
+                }
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+            }
+            draw() {
+                ctx.fillStyle = "#fff";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+
+                if (this.word) {
+                    ctx.font = `900 ${(this.size * 5) + 6}px 'Plus Jakarta Sans', sans-serif`; 
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+                    ctx.fillText(this.word, this.x, this.y);
+                } 
+                else if (this.isExplosion) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                else if (activeEmojis.length > 0) {
+                    if (!this.assignedEmoji || !activeEmojis.includes(this.assignedEmoji)) {
+                        this.assignedEmoji = activeEmojis[Math.floor(Math.random() * activeEmojis.length)];
+                    }
+                    ctx.font = `bold ${(this.size * 4) + 6}px monospace`; 
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+                    ctx.fillText(this.assignedEmoji, this.x, this.y);
+                } 
+                else {
+                    ctx.globalAlpha = 0.08;
+                    ctx.fillRect(this.x, this.y, this.size * 2, this.size * 2);
+                    ctx.globalAlpha = 1.0;
+                }
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            let ambientCount = isMobileDevice ? 200 : 400; 
+            let explosionCount = isMobileDevice ? 200 : 500; 
+            
+            for (let i = 0; i < ambientCount; i++) particles.push(new Particle(null, false)); 
+            for (let i = 0; i < explosionCount; i++) particles.push(new Particle(null, true));
+        }
+        initParticles();
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        const textarea = document.getElementById('diario-input');
+        textarea.addEventListener('input', () => {
+            const val = textarea.value;
+            if (val.endsWith(' ') || val.endsWith('\n')) {
+                const words = val.trim().split(/\s+/);
+                const lastWord = words[words.length - 1];
+                if (lastWord) {
+                    let iterations = isMobileDevice ? 2 : 4;
+                    for(let i=0; i<iterations; i++) {
+                        let newWordParticle = new Particle(lastWord, false);
+                        newWordParticle.y = canvas.height + 20; 
+                        particles.push(newWordParticle);
+                    }
+                }
+            }
+        });
+
+        function goStep(toStepId) {
+            const currentStep = document.querySelector('.step.active');
+            
+            if (toStepId === 'step2' && currentStep.id === 'step1') {
+                triggerInteraction();
+                currentStep.classList.add('shatter-intro-active');
+                document.body.classList.remove('step1-active');
+                
+                bgAudio.volume = 0.4;
+                bgAudio.play().catch(e => console.log("Audio atteso"));
+
+                setTimeout(() => {
+                    currentStep.style.display = 'none';
+                    currentStep.classList.remove('active');
+                    currentStep.classList.remove('shatter-intro-active'); 
+                    
+                    const nextStep = document.getElementById(toStepId);
+                    nextStep.style.display = 'block';
+                    setTimeout(() => { nextStep.classList.add('active'); }, 20);
+                }, 450); 
+            } else {
+                triggerInteraction(); 
+                const nextStep = document.getElementById(toStepId);
+                
+                const targets = currentStep.querySelectorAll('.shimmer-text, .title-target, p, .btn, textarea, .emotion-box-item');
+                targets.forEach(t => t.classList.add('disintegrate-anim'));
+
+                if (currentStep.id === 'step2') {
+                    updateEmojisOnStep();
+                }
+
+                setTimeout(() => {
+                    currentStep.style.display = 'none';
+                    currentStep.classList.remove('active');
+                    targets.forEach(t => t.classList.remove('disintegrate-anim')); 
+                    
+                    nextStep.style.display = 'block';
+                    setTimeout(() => { nextStep.classList.add('active'); }, 20);
+                }, 200);
+            }
+        }
+
+        document.getElementById('step1').addEventListener('click', () => {
+            if (document.getElementById('step1').classList.contains('active')) {
+                goStep('step2');
+            }
+        });
+
+        window.addEventListener('click', (e) => {
+            if (!e.target.closest('#step1') && !e.target.classList.contains('emotion-box-item') && !e.target.classList.contains('btn')) {
+                triggerGlobalGlitch(); 
+            }
+        });
+
+        const container = document.getElementById('floating-container');
+        const btnStep2 = document.getElementById('btn-step2');
+        const limitWarning = document.getElementById('limit-warning');
+
+        const listaMescolata = emozioniList.sort(() => Math.random() - 0.5);
+
+        listaMescolata.forEach((emozione) => {
+            const textEl = document.createElement('div');
+            textEl.classList.add('emotion-box-item');
+            textEl.textContent = valoreTroncato(emozione);
+            textEl.style.animationDelay = `${Math.random() * 2}s`;
+            textEl.style.animationDuration = `${2 + Math.random() * 1.5}s`;
+            
+            container.appendChild(textEl); 
+
+            textEl.addEventListener('click', () => {
+                if (textEl.classList.contains('popped')) return;
+                
+                if (emozioniSelezionate.length < 3) {
+                    triggerInteraction(HospitalData[emozione].color); 
+                    
+                    emozioniSelezionate.push(emozione);
+                    textEl.classList.add('popped'); 
+                    
+                    setTimeout(() => { textEl.style.display = 'none'; }, 50);
+
+                    const bgWord = document.createElement('div');
+                    bgWord.classList.add('bg-giant-word'); 
+                    bgWord.textContent = emozione;
+                    bgWord.style.top = `${Math.random() * 60}%`;
+                    bgWord.style.left = `${Math.random() * 30}%`;
+                    // Riportato in bianco per mantenere il B&W globale
+                    bgWord.style.color = 'rgba(255, 255, 255, 0.01)'; 
+                    bgWordsContainer.appendChild(bgWord);
+                    
+                    if (emozioniSelezionate.length === 3) {
+                        btnStep2.style.opacity = '1';
+                        btnStep2.disabled = false;
+                    }
+                } else if (emozioniSelezionate.length === 3) {
+                    triggerInteraction('#ff3333');
+                    
+                    document.querySelectorAll('.emotion-box-item:not(.popped)').forEach(box => {
+                        box.classList.add('error-red');
+                        setTimeout(() => box.classList.remove('error-red'), 1000);
+                    });
+                    
+                    limitWarning.classList.add('show');
+                    setTimeout(() => limitWarning.classList.remove('show'), 2000);
+                }
+            });
+        });
+
+        function valoreTroncato(str) {
+            if(window.innerWidth < 400 && str.length > 12) {
+                return str.substring(0, 10) + ".";
+            }
+            return str;
+        }
+
+        btnStep2.addEventListener('click', () => goStep('step3'));
+
+        document.getElementById('btn-step3').addEventListener('click', () => {
+            triggerInteraction();
+            const counts = {};
+            emozioniSelezionate.forEach(emo => {
+                const cat = HospitalData[emo].category;
+                counts[cat] = (counts[cat] || 0) + 1;
+            });
+
+            let finalCategory = HospitalData[emozioniSelezionate[0]].category; 
+            let maxCount = 0;
+
+            for (const cat in counts) {
+                if (counts[cat] > maxCount) {
+                    maxCount = counts[cat];
+                    finalCategory = cat;
+                } else if (counts[cat] === maxCount) {
+                    finalCategory = HospitalData[emozioniSelezionate[0]].category;
+                }
+            }
+
+            const targetPlaylistLink = corePlaylists[finalCategory];
+
+            document.getElementById('spotify-player').innerHTML = `
+                <iframe src="${targetPlaylistLink}?utm_source=generator&theme=0" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            `;
+            goStep('step4');
+        });
+
+        window.focus();
+        window.addEventListener('blur', () => {
+            setTimeout(() => {
+                if (document.activeElement && document.activeElement.tagName === 'IFRAME') {
+                    let fadeAudio = setInterval(() => {
+                        if (bgAudio.volume > 0.05) {
+                            bgAudio.volume -= 0.05;
+                        } else {
+                            bgAudio.pause();
+                            clearInterval(fadeAudio);
+                        }
+                    }, 50);
+                }
+            }, 100);
+        });
+
+    </script>
+</body>
+</html>
